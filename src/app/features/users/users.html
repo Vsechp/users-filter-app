@@ -1,0 +1,89 @@
+<div class="screen">
+    <h1 class="title">Пользователи</h1>
+
+    <div class="controls">
+        <label class="field">
+            <span class="label">Поиск по имени</span>
+            <div class="input-wrap">
+                <svg class="loupe" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                            d="M15.5 14h-.8l-.28-.28a6.5 6.5 0 10-.42.42l.28.28v.8L20 21.5 21.5 20zM10 15a5 5 0 110-10 5 5 0 010 10z"
+                            fill="currentColor"
+                    />
+                </svg>
+                <input
+                        class="input"
+                        type="text"
+                        [formControl]="searchCtrl"
+                        placeholder="Начните вводить имя пользователя"
+                />
+            </div>
+        </label>
+
+        <label class="field field--compact">
+            <span class="label">Статус</span>
+            <div class="select">
+                <select [formControl]="statusCtrl" aria-label="Фильтр">
+                    <option value="all">Все</option>
+                    <option value="active">Активные</option>
+                    <option value="inactive">Неактивные</option>
+                </select>
+                <span class="chev">▾</span>
+            </div>
+        </label>
+    </div>
+
+    <section
+        #listbox
+        class="table card"
+        *ngIf="(filteredUsers$ | async) as users; else empty"
+        @listIn
+        role="listbox"
+        aria-label="Список пользователей"
+    >
+        <button
+            #btn
+            type="button"
+            class="row"
+            *ngFor="let u of users; trackBy: trackById"
+            (click)="select(u)"
+            [class.is-selected]="selectedEmail() === u.email"
+            [class.is-inactive]="!u.active"
+            [@rowState]="rowAnimState(u.email)"
+            role="option"
+            [attr.aria-selected]="selectedEmail() === u.email"
+        >
+            <div class="avatar" aria-hidden="true">
+                {{ u.name[0] | uppercase }}
+            </div>
+
+            <div class="cell">
+                <div class="name" [innerHTML]="u.name | hl: searchCtrl.value"></div>
+                <div class="sub" *ngIf="!u.active">неактивен</div>
+            </div>
+
+            <svg class="caret" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                        d="M9 6l6 6-6 6"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                />
+            </svg>
+        </button>
+    </section>
+
+    <ng-template #empty>
+        <section class="card empty">
+            <div class="empty__title">Ничего не найдено</div>
+            <div class="empty__sub">Измените запрос или фильтр</div>
+        </section>
+    </ng-template>
+
+    <section class="card details" *ngIf="selectedEmail() as email" aria-live="polite">
+        <div class="details__label">Email выбранного пользователя</div>
+        <div class="pill">{{ email }}</div>
+    </section>
+</div>
